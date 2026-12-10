@@ -1,0 +1,26 @@
+name: sync-site
+on:
+  push:
+    paths:
+      - '.github/workflows/main.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the published site files
+        run: |
+          for f in index.html app.js worker.js inpaint.js manifest.json icon.svg icon-192.png icon-512.png; do
+            curl -fsSL "https://ahmed-eraser.surge.sh/$f" -o "$f"
+          done
+          ls -la
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Sync site files" || echo "nothing to commit"
+          git push
