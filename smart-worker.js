@@ -65,11 +65,10 @@ async function loadModel(post) {
       } catch (e2) {}
     }
     post({ type: 'loading' });
-    var eps = [];
-    try {
-      if (typeof navigator !== 'undefined' && navigator.gpu) eps.push('webgpu');
-    } catch (e) {}
-    eps.push('wasm');
+    /* WASM only on purpose: on some GPUs the WebGPU path for LaMa's Fourier units
+       either fails to compile or stalls for minutes, while WASM finishes in seconds.
+       Single thread because GitHub Pages and surge.sh cannot send COOP/COEP headers. */
+    var eps = ['wasm'];
     var opts = {
       executionProviders: eps,
       graphOptimizationLevel: 'all',
