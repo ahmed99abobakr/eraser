@@ -13,7 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch the published site files
         run: |
-          for f in index.html app.js worker.js inpaint.js manifest.json icon.svg icon-192.png icon-512.png; do
+          set -euo pipefail
+          for f in index.html app.js worker.js smart-worker.js inpaint.js manifest.json icon.svg icon-192.png icon-512.png; do
+            echo "fetching $f"
             curl -fsSL "https://ahmed-eraser.surge.sh/$f" -o "$f"
           done
           ls -la
